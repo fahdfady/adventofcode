@@ -33,7 +33,26 @@ struct Puzzle {
 impl Puzzle {
     pub fn play(&mut self) {
         for rotation in &self.rotations {
-            self.index = self.index + rotation.distance;
+            match rotation.direction {
+                Direction::R => {
+                    for n in 0..rotation.distance {
+                        if self.index == 99 && rotation.distance >= 1 {
+                            self.index = 0;
+                            self.password += 1;
+                        };
+
+                        self.index += 1;
+                    }
+                }
+                Direction::L => {
+                    for n in 0..rotation.distance {
+                        if self.index == 0 && rotation.distance >= 1 {
+                            self.index = 99;
+                        };
+                        self.index -= 1;
+                    }
+                }
+            }
         }
     }
 }
@@ -66,6 +85,7 @@ fn main() {
         rotations: Vec::new(),
         password: 0,
     };
+
     let mut inputs: Vec<String> = Vec::new();
 
     let _: () = std::fs::read_to_string("./input.txt")
