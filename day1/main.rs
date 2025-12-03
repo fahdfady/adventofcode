@@ -1,6 +1,6 @@
 #![allow(dead_code, unused_variables)]
 
-enum Direction {
+pub enum Direction {
     R,
     L,
 }
@@ -25,8 +25,34 @@ impl std::fmt::Display for Rotation {
 }
 
 struct Puzzle {
+    index: u32,
     rotations: Vec<Rotation>,
     password: u32,
+}
+
+impl Puzzle {
+    pub fn play(&mut self) {
+        for rotation in &self.rotations {
+            self.index = self.index + rotation.distance;
+        }
+    }
+}
+
+fn get_rotation(s: &str) -> Rotation {
+    let our = s.split_at(1);
+    let direction: Direction = if let "R" = our.0 {
+        Direction::R
+    } else {
+        Direction::L
+    };
+
+    let distance = our.1.parse::<u32>().unwrap();
+    // println!("{} {}", direction, distance);
+
+    Rotation {
+        direction,
+        distance,
+    }
 }
 
 fn main() {
@@ -34,8 +60,25 @@ fn main() {
     // convert it to struct Rotation
     // play the game
     // increment password whenever you hit zero
-    let puzzle = Puzzle {
+
+    let mut puzzle = Puzzle {
+        index: 50,
         rotations: Vec::new(),
         password: 0,
     };
+    let mut inputs: Vec<String> = Vec::new();
+
+    let _: () = std::fs::read_to_string("./input.txt")
+        .unwrap()
+        .lines()
+        .map(|s| inputs.push(s.to_string()))
+        .collect();
+
+    for input in inputs {
+        puzzle.rotations.push(get_rotation(&input));
+    }
+
+    puzzle.play();
+
+    println!("{}", puzzle.index);
 }
