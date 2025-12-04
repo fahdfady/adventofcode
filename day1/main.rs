@@ -1,6 +1,6 @@
 #![allow(dead_code, unused_variables)]
 
-pub enum Direction {
+enum Direction {
     R,
     L,
 }
@@ -15,7 +15,7 @@ impl std::fmt::Display for Direction {
 
 struct Rotation {
     direction: Direction,
-    distance: u32,
+    distance: i32,
 }
 
 impl std::fmt::Display for Rotation {
@@ -25,7 +25,7 @@ impl std::fmt::Display for Rotation {
 }
 
 struct Puzzle {
-    index: u32,
+    index: i32,
     rotations: Vec<Rotation>,
     password: u32,
 }
@@ -33,25 +33,29 @@ struct Puzzle {
 impl Puzzle {
     pub fn play(&mut self) {
         for rotation in &self.rotations {
+            // println!("{rotation}");
             match rotation.direction {
                 Direction::R => {
                     for n in 0..rotation.distance {
-                        if self.index == 99 && rotation.distance >= 1 {
-                            self.index = 0;
-                            self.password += 1;
-                        };
-
                         self.index += 1;
+                        if self.index >= 100 {
+                            self.index = 0;
+                        }
                     }
                 }
                 Direction::L => {
                     for n in 0..rotation.distance {
-                        if self.index == 0 && rotation.distance >= 1 {
+                        if self.index < 0 {
                             self.index = 99;
-                        };
+                        }
                         self.index -= 1;
                     }
                 }
+            }
+
+            // if the dial STOP at 0
+            if self.index == 0 {
+                self.password += 1;
             }
         }
     }
@@ -65,7 +69,7 @@ fn get_rotation(s: &str) -> Rotation {
         Direction::L
     };
 
-    let distance = our.1.parse::<u32>().unwrap();
+    let distance = our.1.parse::<i32>().unwrap();
     // println!("{} {}", direction, distance);
 
     Rotation {
@@ -100,5 +104,54 @@ fn main() {
 
     puzzle.play();
 
-    println!("{}", puzzle.index);
+    println!("{}", puzzle.password);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_1() {
+        let mut puzzle = Puzzle {
+            index: 98,
+            rotations: Vec::new(),
+            password: 0,
+        };
+
+        let inputs = vec!["R5"];
+
+        for input in inputs {
+            puzzle.rotations.push(get_rotation(&input));
+        }
+
+        puzzle.play();
+
+        println!("password: {}", puzzle.password);
+
+        assert_eq!(puzzle.password, 0);
+    }
+
+    #[test]
+    fn test_2() {
+        let mut puzzle = Puzzle {
+            index: 50,
+            rotations: Vec::new(),
+            password: 0,
+        };
+
+        let inputs = vec![
+            "L68", "L30", "R48", "L5", "R60", "L55", "L1", "L99", "R14", "L82",
+        ];
+
+        for input in inputs {
+            puzzle.rotations.push(get_rotation(&input));
+        }
+
+        puzzle.play();
+
+        println!("password: {}", puzzle.password);
+
+        assert_eq!(puzzle.password, 3);
+    }
 }
